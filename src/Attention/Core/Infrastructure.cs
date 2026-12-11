@@ -9,8 +9,19 @@ namespace Attention.Core;
 /// <summary>Ilova ma'lumotlari saqlanadigan joylar (%AppData%\Attention).</summary>
 internal static class AppPaths
 {
-    public static readonly string Root = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Attention");
+    /// <summary>
+    /// Portable rejim: exe yonida "Data" papkasi bo'lsa, barcha ma'lumotlar o'sha yerda saqlanadi.
+    /// Aks holda — %AppData%\Attention.
+    /// </summary>
+    public static readonly string Root = ResolveRoot();
+
+    private static string ResolveRoot()
+    {
+        var portable = Path.Combine(AppContext.BaseDirectory, "Data");
+        return Directory.Exists(portable)
+            ? portable
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Attention");
+    }
 
     public static string Settings => Path.Combine(Root, "settings.json");
     public static string Session => Path.Combine(Root, "telegram.session");

@@ -251,7 +251,6 @@ internal sealed class InputField : Panel
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
                  ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
         BackColor = Color.Transparent;
-        Height = 42;
         Cursor = Cursors.IBeam;
         Box = new TextBox
         {
@@ -264,17 +263,19 @@ internal sealed class InputField : Panel
         Box.LostFocus += (_, _) => Invalidate();
         Box.EnabledChanged += (_, _) => Invalidate();
         Controls.Add(Box);
+        Height = 42; // Box yaratilgandan keyin: o'lcham o'zgarishi OnLayout'ni chaqiradi
     }
 
+    // Base Control konstruktori Box yaratilishidan oldin Text/OnLayout'ni chaqirishi mumkin
     [AllowNull]
-    public override string Text { get => Box.Text; set => Box.Text = value ?? ""; }
+    public override string Text { get => Box?.Text ?? ""; set { if (Box != null) Box.Text = value ?? ""; } }
 
     protected override void OnClick(EventArgs e) { Box.Focus(); base.OnClick(e); }
 
     protected override void OnLayout(LayoutEventArgs e)
     {
         base.OnLayout(e);
-        Box.SetBounds(14, (Height - Box.Height) / 2, Width - 28, Box.Height);
+        Box?.SetBounds(14, (Height - Box.Height) / 2, Width - 28, Box.Height);
     }
 
     protected override void OnPaint(PaintEventArgs e)

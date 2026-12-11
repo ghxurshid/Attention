@@ -279,6 +279,7 @@ internal sealed class MainForm : Form
         _tReply = AddToggleRow(notify, 1, "Reply'lar", "Sizning xabaringizga javob yozishsa");
         _sSeconds = AddStepperRow(notify, 2, "Ko'rinish vaqti", "Karta avtomatik yopilishi", 3, 120, " s");
         _sMax = AddStepperRow(notify, 3, "Kartalar soni", "Bir vaqtda ekrandagi maksimum", 1, 8, "");
+        page.Controls.AddRange([general, notify]);
 
         foreach (var t in new[] { _tStartup, _tSound, _tForce, _tPause, _tMention, _tReply }) t.CheckedChanged += (_, _) => SaveSettings();
         _sSeconds.ValueChanged += (_, _) => SaveSettings();
